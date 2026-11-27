@@ -1,58 +1,57 @@
-
 # Handwritten Digit Recognition
 
-## Overview
+An ensemble of convolutional networks for the [MNIST](http://yann.lecun.com/exdb/mnist/) handwritten digits (0–9),
+written with Keras. Four models are trained separately, then combined by averaging, majority voting, or a learned
+"super learner".
 
-This project demonstrates a basic Handwritten Digit Recognition system using machine learning. It takes an input image of a handwritten digit and predicts the digit using a pre-trained model.
+## Models
 
-### Features
+| File | Model |
+|------|-------|
+| `vgg16.py` | VGG16-style CNN |
+| `resnet164.py` | ResNet-164 |
+| `mobilenet.py` | MobileNet |
+| `wide_resnet_28_10.py` | Wide ResNet 28-10 |
+| `super_learner.py` | A small 1-D conv network that learns how to combine the four models' predictions |
+| `base_model.py` | Shared base class: compile, fit (with or without augmentation), save, load |
+| `train.py` | Shared training loop and command-line options |
+| `evaluate.py` | Evaluates each model and the ensembles |
+| `utils.py` | Loads and normalises MNIST (via `keras.datasets`), augmentation generators, training plots |
 
-- Recognizes handwritten digits (0-9).
-- Minimal setup required.
-- Great for learning the basics of image recognition.
+## Run it
 
-## Getting Started
+Needs Python 3 with Keras 2 (TensorFlow backend), NumPy and Matplotlib. MNIST is downloaded by Keras on first use.
 
-Follow these simple steps to set up and run the Handwritten Digit Recognition system on your local machine.
+```bash
+pip install tensorflow keras numpy matplotlib
+mkdir -p models images predictions
+```
 
-### Prerequisites
+Train each model (weights go to `models/<Model>.h5`, the architecture and training plots to `images/`):
 
-- Python 3.6 or higher
+```bash
+python vgg16.py --epochs 10 --batch_size 64
+python resnet164.py
+python mobilenet.py
+python wide_resnet_28_10.py
+python super_learner.py
+```
 
-### Installation
+Options for every model: `--epochs`, `--batch_size`, `--data_augmentation 0|1`, `--load_weights 0|1`,
+`--save_model_and_weights 0|1`, `--plot_training_progress 0|1`, `--save_model_to_image 0|1`, and paths for the
+weights, model image and plot.
 
-1. Clone this repository:
+Evaluate each model and the ensembles (`--dataset 0` train, `1` validation, `2` test):
 
-   ```bash
-   git clone https://github.com/AbiXnash/Handwritten-Recognition.git
-   ```
+```bash
+python evaluate.py --dataset 2
+```
 
-2. Navigate to the project directory:
+Predictions are cached in `predictions/` so later runs are faster.
 
-   ```bash
-   cd Handwritten-Recognition
-   ```
+The code uses older Keras APIs (`keras.utils.np_utils`, `fit_generator`), so a recent TensorFlow may need small
+changes.
 
-### Usage
+## Licence
 
-1. Run the recognition system:
-
-   ```bash
-   python recognize.py --input input_image.jpg
-   ```
-
-   Replace `input_image.jpg` with the path to your input image containing a handwritten digit (0-9).
-
-2. The recognized digit will be displayed in the console output.
-
-## Contributing
-
-This is a simple example project, but contributions are welcome. Feel free to enhance or extend this project and create a pull request with your improvements.
-
-## License
-
-This project is open-source and available under the MIT License.
-
-## Acknowledgments
-
-- Special thanks to the machine learning community for sharing knowledge and resources.
+MIT, see [LICENSE](LICENSE).
